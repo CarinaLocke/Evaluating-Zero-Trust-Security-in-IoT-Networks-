@@ -2,7 +2,7 @@
 
 **Project:** Evaluating Zero-Trust Security in IoT Networks  
 **Contributor:** Maria  
-**Status:** Response mechanisms tested; integrated trust-based enforcement and restoration approval pending.
+**Status:** Countermeasure testing, scenario-response integration, and controlled restoration validation completed. Trust-based network enforcement remains manual.
 
 ## 1. Restriction
 
@@ -38,7 +38,11 @@ Trust classifications support response decisions but do not override mandatory a
 
 Bryan's Python implementation evaluates device registration, authorization, supplied behavior observations, and trust scores to recommend appropriate responses. Network enforcement is performed manually in Cisco Packet Tracer using ACLs and VLAN reassignment.
 
-Restriction, blocking, and isolation have been experimentally evaluated. The Python implementation also includes logical restoration approval based on registration, authorization, normal behavior, and Trusted classification. Integrated network restoration following these checks remains subject to final validation.
+Restriction, blocking, isolation, and controlled restoration have been experimentally evaluated. The Python implementation's restoration approval function was tested using predefined registration, authorization, behavior, and trust classification conditions. Both approval and denial tests produced the expected decisions.
+
+Following simulated restoration approval, the original network access policy was manually restored in Cisco Packet Tracer. Subsequent testing confirmed that authorized TCP connectivity was successfully restored while unauthorized communication remained blocked.
+
+The evaluation demonstrates manual coordination between trust-based decision logic and network enforcement. Automated integration remains a future development objective.
 ## 5. Access-Restoration Procedure
 
 Access restoration is the process of allowing a previously restricted or isolated IoT device to regain authorized network access after its security status has been reevaluated. In our Zero-Trust network, access will not be restored automatically just because a device returns to normal behavior.
@@ -57,6 +61,38 @@ For our Cisco Packet Tracer implementation, restoration may involve removing a d
 
 All restoration attempts will be recorded in the shared test-results spreadsheet, including the device identity, reason for restriction or isolation, verification results, trust classification, configuration changes, and retest outcomes.
 
-**Implementation Status:** The technical restoration procedure was tested in Cisco Packet Tracer by manually moving the Rogue Device from VLAN 99 back to VLAN 10 and restoring its original IP configuration. After restoration, the device successfully communicated with the VLAN 10 gateway (192.168.10.1), receiving 4/4 ping replies, while communication with the IoT Server (192.168.30.10) remained blocked, receiving 0/4 replies.
+### Implementation and Validation Results
 
-This experiment demonstrated that network connectivity could be partially restored without removing existing access restrictions. However, the restoration was performed as a simulated administrative action. Identity verification, authorization approval, behavior reassessment, and trust-score reevaluation were not independently validated before restoration. Full restoration approval testing remains pending integration with the team's finalized policies.
+**Experiment 1 — Network Connectivity Restoration**
+
+The technical restoration procedure was tested in Cisco Packet Tracer by manually moving the Rogue Device from VLAN 99 back to VLAN 10 and restoring its original IP configuration.
+
+After restoration, the device successfully communicated with the VLAN 10 gateway (`192.168.10.1`), receiving 4/4 ping replies, while communication with the IoT Server (`192.168.30.10`) remained blocked, receiving 0/4 replies.
+
+This experiment demonstrated that network connectivity could be partially restored without removing existing access restrictions.
+
+**Experiment 2 — Integrated Restoration Approval**
+
+A second restoration experiment was conducted using the registered Motion Sensor (`192.168.10.11`). A temporary ACL named `RESTORATION-TEST` was applied to block the device's normally authorized communication with the IoT Server.
+
+Bryan's Python restoration approval function was then evaluated using predefined security conditions.
+
+| Validation Test | Expected Result | Actual Result |
+|---|---|---|
+| Restoration conditions not satisfied | Denied | Denied |
+| Restoration conditions satisfied | Approved | Approved |
+| Authorized TCP communication before restoration | Blocked | Blocked |
+| Authorized TCP communication after restoration | Permitted | TCP connection established |
+| Unauthorized Video Server access after restoration | Blocked | Blocked |
+
+Following simulated restoration approval, the original `IOT-POLICY` ACL was manually reapplied. The Motion Sensor successfully established a TCP connection with its authorized IoT Server, while its connection attempt to the unauthorized Video Server remained blocked.
+
+All five validation outcomes matched their expected results.
+
+### Final Implementation Status
+
+The countermeasure response mechanisms and controlled restoration procedure have been experimentally evaluated. The results demonstrate that authorized connectivity can be restored without granting unrestricted access to protected resources.
+
+The Python restoration checks used predefined security conditions rather than independently verified live network observations. Network enforcement was performed manually, and automated identity authentication, continuous behavior monitoring, trust-score reevaluation during restoration, and automatic policy enforcement remain future development objectives.
+
+Detailed experimental results, supporting evidence, limitations, and long-term security recommendations are documented in `Evaluation_Findings.md` and the shared test-results spreadsheet.
