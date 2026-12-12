@@ -288,6 +288,25 @@ Consequently, the observed 100% blocking effectiveness applies specifically to t
 
 The implemented measures provide a foundation for Zero-Trust security within the simulated IoT network. Future development should focus on integrating the individual components into a continuously monitored and dynamically enforced security framework.
 
+### 7.3 Long-Term Security Maintenance Plan
+
+Maintaining Zero-Trust security requires ongoing evaluation of device identities, authorization policies, network behavior, and implemented security controls. Although the current implementation operates within a simulated environment, the following maintenance procedures are recommended for sustaining and improving its security over time.
+
+| Maintenance Activity | Recommended Frequency | Purpose |
+|---|---|---|
+| Device inventory and authorization review | Monthly and whenever devices are added or removed | Ensure that only approved devices retain authorized access. |
+| ACL and VLAN configuration review | Monthly and after configuration changes | Identify unnecessary permissions and maintain least-privilege access. |
+| Network behavior monitoring | Continuous | Identify abnormal communication patterns and potential security violations. |
+| Trust-score reevaluation | Upon suspicious activity or changes in device status | Ensure that access decisions reflect current security conditions. |
+| Countermeasure effectiveness testing | Quarterly and after major configuration changes | Verify that restriction, blocking, and isolation remain effective. |
+| Restoration verification | Every restoration attempt | Prevent premature restoration of access to untrusted devices. |
+| Firmware and security updates | Monthly review and as critical updates become available | Reduce exposure to known device vulnerabilities. |
+| Configuration backups and documentation | After configuration changes | Support recovery, accountability, and consistent security enforcement. |
+
+These maintenance activities are proposed long-term operational procedures rather than automated capabilities implemented in the current simulation.
+
+The existing VLAN configurations, ACL policies, Python trust-scoring logic, and documented restoration procedures provide a foundation for these activities. Future development should prioritize continuous monitoring, automated trust reevaluation, centralized logging, and dynamic enforcement of security decisions.
+
 ## 8. Conclusion
 
 The experimental evaluation demonstrated that network segmentation, least-privilege ACLs, quarantine mechanisms, trust scoring, and controlled restoration can collectively support Zero-Trust security principles in a simulated IoT environment.
