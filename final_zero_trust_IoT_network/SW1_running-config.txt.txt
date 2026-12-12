@@ -1,0 +1,126 @@
+S1 “show running-config”
+SW1#show running-config
+Building configuration...
+Current configuration : 1508 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SW1
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+switchport mode trunk
+!
+interface FastEthernet0/2
+switchport access vlan 10
+switchport mode access
+!
+interface FastEthernet0/3
+switchport access vlan 10
+switchport mode access
+!
+interface FastEthernet0/4
+switchport access vlan 10
+switchport mode access
+!
+interface FastEthernet0/5
+switchport access vlan 10
+switchport mode access
+!
+interface FastEthernet0/6
+switchport access vlan 10
+switchport mode access
+!
+interface FastEthernet0/7
+switchport access vlan 20
+switchport mode access
+!
+interface FastEthernet0/8
+switchport access vlan 30
+switchport mode access
+!
+interface FastEthernet0/9
+switchport access vlan 30
+switchport mode access
+!
+interface FastEthernet0/10
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+no ip address
+shutdown
+!
+!
+!
+!
+line con 0
+!
+line vty 0 4
+login
+line vty 5 15
+login
+!
+!
+!
+!
+end
+
+SW1#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/10, Fa0/11, Fa0/12, Fa0/13
+                                                Fa0/14, Fa0/15, Fa0/16, Fa0/17
+                                                Fa0/18, Fa0/19, Fa0/20, Fa0/21
+                                                Fa0/22, Fa0/23, Fa0/24, Gig0/1
+                                                Gig0/2
+10   IOT                              active    Fa0/2, Fa0/3, Fa0/4, Fa0/5
+                                                Fa0/6
+20   SECURITY                         active    Fa0/7
+30   SERVERS                          active    Fa0/8, Fa0/9
+99   QUARANTINE                       active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
