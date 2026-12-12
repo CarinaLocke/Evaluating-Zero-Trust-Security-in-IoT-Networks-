@@ -24,15 +24,21 @@ Isolation was tested by manually assigning the Rogue Device to VLAN 99 through s
 
 These results demonstrate that the configured isolation mechanism prevented the tested routed ICMP communication with both protected servers. However, other protocols and communication within the same VLAN were not evaluated.
 
-## 4. Next Steps
+## 4. Integrated Trust Classification and Countermeasure Responses
 
-- Integrate Bryan's finalized trust-scoring rules, classifications, and supporting observations.
-- Integrate Nephie's device inventory, identity checks, and authorization rules.
-- Apply the agreed responses to all three required suspicious scenarios.
-- Verify the full evaluation-to-response process using manual scoring and enforcement.
-- Test restoration after the required identity, authorization, behavior, and trust-score checks have been satisfied.
-- Conduct formal before-and-after experiments and document response effectiveness, legitimate communication, and limitations.
+The countermeasure response plan incorporates Bryan's implemented trust-scoring system and Nephie's documented identity and authorization policies.
 
+| Trust Score | Classification | Recommended Response |
+|---|---|---|
+| 3 or higher | Trusted | Allow authorized communication |
+| 0–2 | Suspicious | Restrict access and investigate |
+| Below 0 | Untrusted | Block access and recommend isolation |
+
+Trust classifications support response decisions but do not override mandatory authorization rules. Unauthorized communication must remain blocked regardless of a device's trust score.
+
+Bryan's Python implementation evaluates device registration, authorization, supplied behavior observations, and trust scores to recommend appropriate responses. Network enforcement is performed manually in Cisco Packet Tracer using ACLs and VLAN reassignment.
+
+Restriction, blocking, and isolation have been experimentally evaluated. The Python implementation also includes logical restoration approval based on registration, authorization, normal behavior, and Trusted classification. Integrated network restoration following these checks remains subject to final validation.
 ## 5. Access-Restoration Procedure
 
 Access restoration is the process of allowing a previously restricted or isolated IoT device to regain authorized network access after its security status has been reevaluated. In our Zero-Trust network, access will not be restored automatically just because a device returns to normal behavior.
