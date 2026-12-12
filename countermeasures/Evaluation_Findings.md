@@ -16,38 +16,38 @@ These results provide initial evidence that the configured security controls can
 
 ## 2. Mapping Suspicious Scenarios to Security Responses
 
-The Zero-Trust security model uses different countermeasures depending on device identity, authorization, network behavior, and policy violations. The proposed responses include allowing legitimate communication, restricting suspicious activity, blocking unauthorized requests, and isolating devices that present a greater security risk.
+Security responses are determined using device registration, authorization, observed behavior, policy violations, and trust classifications. The response mapping incorporates Bryan's trust-scoring implementation and Nephie's documented authorization policies.
 
-| Scenario | Proposed Security Response | Explanation |
-|---|---|---|
-| Registered device accessing an authorized destination | Allow | Permit communication that follows the device's approved access permissions. |
-| Registered device accessing an unauthorized destination | Block and Alert | Prevent unauthorized communication even when the device is recognized. |
-| Device demonstrating abnormal network behavior | Restrict and Alert | Limit network access while the suspicious behavior is investigated. |
-| Unknown or unregistered device attempting to access protected resources | Block and Alert | Deny access until the device's identity and authorization are verified. |
-| Device repeatedly violating security policies | Isolate and Alert | Move the device into a quarantine network to prevent further unauthorized routed communication. |
-| Device classified as untrusted | Isolate | Separate the device from protected network resources until restoration requirements are satisfied. |
+| Scenario | Trust Score | Classification | Recommended Response |
+|---|---:|---|---|
+| Registered device exhibiting normal behavior and accessing an authorized destination | +5 | Trusted | Allow authorized communication |
+| Registered device exhibiting abnormal behavior while accessing an authorized destination | +1 | Suspicious | Restrict access and investigate |
+| Registered device accessing an unauthorized destination under the evaluated conditions | -1 | Untrusted | Block access and recommend isolation |
+| Unknown device exhibiting abnormal behavior and attempting unauthorized access | -8 | Untrusted | Block access and recommend isolation |
+| Registered device satisfying restoration approval conditions | +5 | Trusted | Approve controlled restoration |
+
+The scores shown represent the specific predefined scenarios evaluated in Bryan's Python implementation rather than fixed scores for every possible occurrence of these activities.
 
 ### Relationship to Experimental Results
 
-The experiments conducted in Cisco Packet Tracer provide evidence for several of these responses.
-
 **Allow:** The Motion Sensor successfully established a TCP connection with the IoT Server on port 80, demonstrating that the ACL permitted the tested authorized communication.
 
-**Block:** After the `IOT-POLICY` ACL was applied, the Rogue Device received zero successful ping replies from the IoT Server. The blocking result was also reproduced during a subsequent test.
+**Restrict:** The `IOT-POLICY` ACL limits devices to approved destinations and services. Testing confirmed that the Motion Sensor could communicate with its authorized IoT Server while its connection attempt to the unauthorized Video Server was denied.
 
-**Isolate:** The Rogue Device was reassigned to VLAN 99, and its attempted ICMP communication with the IoT Server was unsuccessful. The `QUARANTINE-POLICY` ACL recorded four deny-rule matches.
+**Block:** The Rogue Device received zero successful ICMP replies from the IoT Server after ACL enforcement. The result was reproduced during subsequent testing.
 
-**Restrict:** The `IOT-POLICY` ACL implements destination- and service-specific permissions. However, a separate experiment evaluating restricted access for a suspicious but authorized device has not yet been completed.
+**Isolate:** The Rogue Device was manually reassigned to VLAN 99. ICMP communication with both protected servers was unsuccessful, and the `QUARANTINE-POLICY` ACL recorded deny-rule matches.
 
-**Alert:** Alert generation and logging have not yet been verified experimentally.
+**Investigate:** Suspicious classifications indicate that further investigation and an appropriate security response are required. Automated alert generation and investigation workflows were not implemented.
 
-### Limitations and Pending Team Decisions
+### Integration and Limitations
 
-These response mappings are preliminary and must be reviewed against the team's finalized trust-scoring classifications and authorization policies.
+Mandatory authorization rules remain enforced regardless of trust classification. A Trusted classification does not grant permission to access unauthorized destinations or services.
 
-Bryan's scoring criteria will determine how device behavior and trust classifications influence the selected response. Nephie's authorization rules will establish which devices, destinations, and services are permitted.
+The Python implementation calculates trust scores, assigns classifications, and recommends countermeasures using predefined scenario inputs. ACL enforcement and VLAN reassignment are performed separately and manually in Cisco Packet Tracer.
 
-Until these details are confirmed, the proposed mappings should not be treated as finalized or fully automated security decisions.
+The experimental results support the individual response mechanisms but do not demonstrate automated integration between Python and the simulated network.
+
 ## 3. Countermeasure Repeatability Evaluation
 
 To evaluate the consistency of the implemented security controls, several network communication experiments were repeated in Cisco Packet Tracer using the same configurations.
