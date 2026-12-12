@@ -66,7 +66,7 @@ The results demonstrate that the tested access-control and quarantine mechanisms
 
 However, these findings are limited to the specific devices, traffic types, and configurations evaluated. The experiments do not establish that every unauthorized protocol is blocked, that complete HTTP application transactions succeed, or that automated trust-based responses and alerts are functioning.
 
-Additional testing and integration with the team's finalized trust-scoring and authorization policies will be necessary to evaluate the complete Zero-Trust framework.
+Subsequent scenario-response integration and controlled restoration experiments are documented in Section 5.
 ## 4. Week 4: Countermeasure Implementation and Restoration Testing
 
 ### 4.1 Restriction Testing
@@ -134,6 +134,8 @@ Although the experiments demonstrated destination-specific restriction, unauthor
 
 The restoration procedure simulated administrator authorization rather than implementing an automated Zero-Trust decision process. Additional integration and testing would be necessary to validate these mechanisms.
 
+## 5. Week 5: Integrated Countermeasure Evaluation
+
 ### 5.1 Week 5: Isolation Verification Across Protected Servers
 
 To further evaluate the effectiveness of VLAN-based isolation, the quarantined Rogue Device (`192.168.99.50`) was tested against the Video Server (`192.168.30.20`) using ICMP ping requests.
@@ -163,3 +165,133 @@ This demonstrates a limitation of static access controls: authorized traffic can
 Although the Python system recommends restriction and investigation for suspicious devices, the network response used in the behavioral-transition experiment was broader, blocking routed traffic from the affected device. This difference is acknowledged as a limitation of the implemented response.
 
 The results collectively demonstrate the relationship between identity verification, authorization, behavioral observations, trust classification, and countermeasure selection. However, Python scoring and Packet Tracer enforcement were evaluated separately, with manual coordination between the components rather than automatic enforcement.
+
+### 5.3 Integrated Restoration Approval Evaluation
+
+An integrated restoration experiment was conducted using the Motion Sensor (`192.168.10.11`) to evaluate whether a previously blocked, registered device could regain authorized access after satisfying the required restoration conditions.
+
+A temporary ACL named `RESTORATION-TEST` was created and applied inbound on router subinterface `GigabitEthernet0/0.10`. This ACL included a device-specific deny rule that prevented the Motion Sensor from accessing its normally authorized IoT Server.
+
+The Python restoration function was evaluated using two predefined sets of conditions.
+
+| Restoration Condition | Denial Test | Approval Test |
+|---|---|---|
+| Registered device | True | True |
+| Authorized communication | True | True |
+| Normal behavior | False | True |
+| Trust classification | Suspicious | Trusted |
+| Expected approval | False | True |
+| Actual approval | False | True |
+| Evaluation result | Pass | Pass |
+
+When the Motion Sensor did not satisfy the behavior and trust classification requirements, the Python function denied restoration approval, and the temporary blocking policy was maintained.
+
+When all required conditions were satisfied, the Python function approved restoration. The original `IOT-POLICY` ACL was then manually reapplied to the router subinterface.
+
+#### Network Verification Results
+
+| Experimental Stage | Communication Tested | Observed Result |
+|---|---|---|
+| Before restoration | Motion Sensor → IoT Server, TCP/80 | Denied and dropped |
+| After restoration | Motion Sensor → IoT Server, TCP/80 | TCP connection established |
+| After restoration | Motion Sensor → Video Server, TCP/80 | Denied and dropped |
+
+All three network verification outcomes matched the expected results. Both Python restoration approval tests also produced their expected decisions.
+
+These findings demonstrate that authorized communication can be restored while existing least-privilege restrictions remain enforced.
+
+However, the restoration conditions were manually supplied to the Python function, and the resulting approval decision was manually enforced in Cisco Packet Tracer. Automated behavior verification, identity authentication, and direct communication between Python and the router were not implemented.
+
+## 6. Consolidated Experimental Results
+
+The overall evaluation combines the team's baseline and protected network experiments, individual countermeasure tests, behavioral-transition experiments, and Python restoration approval tests.
+
+### 6.1 Baseline and Protected Network Comparison
+
+Carina's network evaluation provided a controlled comparison between communication before and after ACL enforcement.
+
+| Evaluation Category | Before ACL | After ACL | Effectiveness |
+|---|---|---|---|
+| Authorized communication | 4/4 successful | 4/4 successful | 100% legitimate communication allowance |
+| Unknown device access attempts | 4/4 successful | 4/4 blocked | 100% blocking |
+| Unauthorized destination or service attempts | 4/4 successful | 4/4 blocked | 100% blocking |
+
+Across the eight targeted unauthorized communication tests, all eight succeeded before ACL enforcement and all eight were blocked afterward. All four tested authorized communication scenarios remained successful following ACL enforcement.
+
+These results demonstrate that the configured ACLs effectively enforced the tested destination and service authorization policies without preventing the four tested legitimate communication scenarios.
+
+### 6.2 Countermeasure Effectiveness
+
+Additional countermeasure experiments evaluated restriction, blocking, isolation, repeatability, and controlled restoration.
+
+| Evaluation | Observed Result |
+|---|---|
+| Rogue Device baseline connectivity | 7/8 successful replies across the two recorded baseline runs |
+| Rogue Device blocking after ACL enforcement | 0/8 successful replies across two runs |
+| Authorized Motion Sensor TCP connectivity | 2/2 successful connection tests |
+| Quarantine isolation across both protected servers | 0/8 successful replies across the selected recorded tests |
+| Destination-specific restriction | Unauthorized TCP connection attempt denied |
+| Rogue Device gateway connectivity after VLAN restoration | 4/4 successful replies |
+| Rogue Device protected server access after VLAN restoration | 0/4 successful replies |
+| Motion Sensor temporary blocking | Authorized TCP connection attempt denied |
+| Motion Sensor controlled restoration | Authorized TCP connection established |
+| Unauthorized access following Motion Sensor restoration | Connection attempt denied |
+| Python restoration approval evaluation | 2/2 expected decisions |
+
+The countermeasure experiments support the effectiveness and repeatability of the implemented security mechanisms within the evaluated scenarios.
+
+These results are reported separately from the team's baseline and protected network comparison because some experiments evaluate overlapping scenarios and use different measurement units.
+
+### 6.3 Overall Findings
+
+The experimental results demonstrate that the implemented Zero-Trust-inspired security framework can:
+
+- Permit tested authorized communication while denying prohibited destinations and services.
+- Block tested unauthorized communication originating from an unknown device.
+- Isolate a device from both protected servers through VLAN reassignment and quarantine ACL enforcement.
+- Temporarily block a registered device exhibiting simulated abnormal behavior.
+- Evaluate predefined trust classifications and recommend appropriate countermeasures.
+- Approve or deny restoration based on predefined verification conditions.
+- Restore authorized communication without removing existing least-privilege restrictions.
+
+The combination of Python-based decision logic and manually enforced network controls demonstrates a proof of concept for trust-based countermeasure selection and controlled access restoration.
+
+## 7. Final Limitations and Long-Term Security Recommendations
+
+### 7.1 Experimental Limitations
+
+Although the implemented security controls achieved their expected outcomes across the targeted experiments, several limitations were identified.
+
+- **Same-VLAN communication:** Router-based ACLs did not prevent all communication between devices within the same VLAN.
+- **Gateway accessibility:** The Rogue Device could still communicate with the VLAN 10 gateway under the existing policy.
+- **Policy coverage:** The ZT-Controller retained ICMP connectivity to the IoT Server, demonstrating that the evaluated policies did not restrict every network segment.
+- **Behavioral detection:** Static destination-based ACLs continued permitting authorized traffic even when the Motion Sensor's transmission frequency increased.
+- **Manual enforcement:** Python-generated classifications and restoration decisions required manual ACL changes or VLAN reassignment.
+- **Identity verification:** Device registration and authorization were represented through predefined information rather than cryptographic device authentication.
+- **Simulation limitations:** Experiments were conducted in Cisco Packet Tracer rather than a production IoT environment.
+- **Protocol coverage:** Successful TCP connection establishment did not independently verify complete HTTP application-layer transactions.
+
+Consequently, the observed 100% blocking effectiveness applies specifically to the eight targeted unauthorized communication tests and should not be interpreted as complete protection against every possible network threat.
+
+### 7.2 Implemented Measures and Future Recommendations
+
+| Implemented Security Measure | Future Recommendation |
+|---|---|
+| VLAN-based network segmentation | Implement finer-grained segmentation and same-VLAN access controls |
+| Destination- and service-specific ACLs | Implement dynamically updated least-privilege policies |
+| VLAN 99 quarantine | Automate device isolation following verified security decisions |
+| Python-based trust scoring | Integrate continuous network monitoring and dynamic trust reevaluation |
+| Predefined device registration and authorization information | Implement certificate-based device authentication |
+| Manual device-specific blocking | Integrate automated policy enforcement with network infrastructure |
+| Python restoration approval and manual ACL restoration | Implement automated verification and controlled restoration workflows |
+| Experimental evidence and test documentation | Implement centralized logging, monitoring, and automated security alerts |
+
+The implemented measures provide a foundation for Zero-Trust security within the simulated IoT network. Future development should focus on integrating the individual components into a continuously monitored and dynamically enforced security framework.
+
+## 8. Conclusion
+
+The experimental evaluation demonstrated that network segmentation, least-privilege ACLs, quarantine mechanisms, trust scoring, and controlled restoration can collectively support Zero-Trust security principles in a simulated IoT environment.
+
+The targeted unauthorized communication tests achieved a 100% blocking rate following ACL enforcement, while all four tested authorized communication scenarios remained successful. Additional experiments demonstrated consistent blocking, isolation from protected servers, and restoration of authorized connectivity without granting unrestricted access.
+
+Although automated integration between trust evaluation and network enforcement remains a future development objective, the project successfully demonstrates the feasibility of the evaluated countermeasure mechanisms and provides a foundation for further development of adaptive Zero-Trust security in IoT networks.
