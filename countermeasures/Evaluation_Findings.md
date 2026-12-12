@@ -148,16 +148,18 @@ The results support the effectiveness of the configured quarantine controls for 
 
 ### 5.2 Week 5: Scenario-Response Integration
 
-The project requires security responses to be applied to three suspicious scenarios: an unknown device requesting access, a known device requesting an unauthorized destination or service, and a known device transitioning from normal to abnormal behavior.
+The three required suspicious scenarios were evaluated using the team's documented authorization policies, Python trust-scoring implementation, and Cisco Packet Tracer experiments.
 
-The following table summarizes the response mechanisms already tested and identifies the information still required for complete integration.
+| Required Scenario | Trust Score | Classification | Recommended Response | Observed Network Response |
+|---|---:|---|---|---|
+| Unknown device requests access | -8 | Untrusted | Block and recommend isolation | Rogue Device communication with the IoT Server was blocked by the ACL. Subsequent VLAN 99 isolation prevented tested ICMP communication with both protected servers. |
+| Known device requests an unauthorized destination | -1 | Untrusted | Block and recommend isolation | Motion Sensor communication with the unauthorized Video Server was denied by the existing `IOT-POLICY` ACL. |
+| Known device changes from normal to abnormal behavior | +1 | Suspicious | Restrict access and investigate | Carina's Motion Sensor experiment demonstrated increased traffic frequency followed by manual application of a device-specific deny rule. |
 
-| Required Scenario | Response | Current Evidence | Integration Status |
-|---|---|---|---|
-| Unknown device requests access | Block | Rogue Device traffic to the IoT Server was denied after ACL enforcement (0/4 successful ICMP replies). | Network response tested; identity evaluation and trust classification pending. |
-| Known device requests unauthorized destination | Restrict | Motion Sensor traffic to the Video Server was denied by the `IOT-POLICY` ACL. | Network response tested; finalized authorization and classification pending. |
-| Known device changes from normal to abnormal behavior | To be determined from classification and policy | No completed behavioral-transition response test has been documented. | Awaiting scenario observations, classification, and response selection. |
+Carina's behavioral-transition experiment increased the Motion Sensor's configured TCP transmission frequency from one transmission every 30 seconds to one every 0.5 seconds. The existing destination-based ACL continued permitting authorized traffic until an additional device-specific deny rule was applied.
 
-The existing experiments demonstrate that the configured network controls can restrict and block selected communication attempts. However, these responses were evaluated independently of the complete trust-scoring process.
+This demonstrates a limitation of static access controls: authorized traffic can exhibit abnormal behavior without violating destination or service permissions.
 
-Final integration will require the device authorization decisions, observed trust scores, classifications, and reasons for each response. The response mechanisms will then be evaluated against the team's agreed policies.
+Although the Python system recommends restriction and investigation for suspicious devices, the network response used in the behavioral-transition experiment was broader, blocking routed traffic from the affected device. This difference is acknowledged as a limitation of the implemented response.
+
+The results collectively demonstrate the relationship between identity verification, authorization, behavioral observations, trust classification, and countermeasure selection. However, Python scoring and Packet Tracer enforcement were evaluated separately, with manual coordination between the components rather than automatic enforcement.
