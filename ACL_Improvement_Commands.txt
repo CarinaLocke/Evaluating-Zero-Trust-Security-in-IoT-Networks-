@@ -1,0 +1,10 @@
+configure terminal
+ip access-list extended IOT-POLICY
+no 50
+50 permit icmp host 192.168.10.11 host 192.168.10.1
+51 permit icmp host 192.168.10.12 host 192.168.10.1
+52 permit icmp host 192.168.10.13 host 192.168.10.1
+53 permit icmp host 192.168.10.14 host 192.168.10.1
+end
+show access-lists
+! After verification: write memory and save the Packet Tracer file.
